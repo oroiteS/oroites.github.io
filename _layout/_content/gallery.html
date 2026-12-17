@@ -1,15 +1,16 @@
 {% if gallery.images.size == 0 %}<p>No images yet.</p>{% endif %}
-<div class="gallery" id="gallery">
+<div class="gallery" id="gallery" data-shuffle="{{ gallery.shuffle }}">
     {% for image in gallery.images %}
+    {% assign original = image.src | default: image.path | assetUrl %}
     <div class="gallery-item">
-        {% if image.src %}
-        <img src="{{ image.src }}" alt="{{ image.alt }}" loading="lazy" width="300">
+        {% if image.preview %}
+        <img src="{{ image.preview.path | assetUrl }}" data-full="{{ original | escape }}"
+             width="{{ image.preview.width }}" height="{{ image.preview.height }}"
+             alt="{{ image.alt | escape }}" loading="lazy" decoding="async">
         {% else %}
-        <img src="{{ image.path | assetUrl }}" alt="{{ image.alt }}" loading="lazy" width="300">
+        <img src="{{ original | escape }}" alt="{{ image.alt | escape }}" loading="lazy" decoding="async">
         {% endif %}
-        <div class="gallery-overlay">
-            <!-- <span class="view-icon">&#x1F50D;</span> -->
-        </div>
+        <div class="gallery-overlay"></div>
     </div>
     {% endfor %}
 </div>

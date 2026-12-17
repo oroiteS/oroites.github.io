@@ -11,7 +11,7 @@
 | 新增或编辑博客 | [文章登记表](metadata/blog.yml)、[正文目录](content/blog/)、[配图目录](assets/blog/) | [列表模板](_layout/_content/blog.html)、[列表样式](_style/blog.liquid) |
 | 修改博客详情页 | [详情模板](_layout/_content/_sub-pages/blog-post.html)、[详情样式](_style/_sub-pages/blog-post.liquid) | [详情页生成入口](blog-post.njk)、[Markdown 渲染](eleventy.config.ts) |
 | 修改首页介绍、教育、项目等 | [个人介绍](content/about.md)、[首页数据](metadata/about.yml)、[站点配置](site.yml) | [首页模板](_layout/_content/about.html)、[首页样式](_style/about.liquid) |
-| 增删或排列图库照片 | 原片放在 `assets/gallery/private/`，新增或替换后运行 `pnpm gallery`。查看[导入脚本](src/gallery.swift)和[图库配置](metadata/gallery.yml) | [图库模板](_layout/_content/gallery.html)、[图库样式](_style/gallery.liquid)、[分栏和放大逻辑](_scripts/_components/gallery.js) |
+| 增删或排列图库照片 | 原片放在 `assets/gallery/private/`，新增或替换后运行 `pnpm gallery`。查看[导入脚本](src/gallery.swift)和[图库配置](metadata/gallery.yml) | [图库模板](_layout/_content/gallery.html)、[图库样式](_style/gallery.liquid)、[分栏、随机排序和放大逻辑](src/gallery-client.ts)、[生成预览图](src/gallery-previews.ts) |
 | 改导航、页面标题或副标题 | [站点配置](site.yml) 的 `pages` | [导航模板](_layout/_components/navbar.html)、[页面入口](_index.html)、[网页头部](_layout/_components/head.njk) |
 | 改默认主题、页面宽度或加载动画 | [站点配置](site.yml) 的 `default_theme`、`width`、`loader` | [配色](_style/_components/palette.liquid)、[全局样式](_style/_components/global.liquid)、[共享布局](_layout/base.njk) |
 | 改深浅主题背景、文字和链接颜色 | [配色](_style/_components/palette.liquid) 中的 `:root`（深色）和 `[data-theme="light"]`（浅色） | 主背景用 `--bg-primary`，卡片和引用块用 `--bg-secondary`。切换两种主题检查正文、链接和辅助文字的对比度 |
@@ -71,20 +71,26 @@ posts:
 
 替换或删除原片不会自动删除旧的公开 JPG。先查导入记录，确认没有其他原片共用该副本。要撤下照片时，将原片移出 `private/` 的第一层，再从 `public/` 移除对应的 JPG，并同步更新显式列表。否则下次导入可能重新生成副本。
 
-### 按目录自动收录
+### 按目录自动收录和随机展示
 
 ```yaml
+shuffle: true
 images:
   - path: assets/gallery/public/
 ```
 
 默认扫描已导出的网页副本，无需逐张登记。保留目录末尾的 `/`。构建时会核对公开文件名与内容摘要，手动改名或覆盖文件会影响收录。
 
+每次打开或刷新图库时，浏览器会打乱一次顺序。窗口尺寸改变时只重新分栏。随机排序不改变图片 URL，浏览器可以复用缓存。要按列表顺序展示，将 `metadata/gallery.yml` 中的 `shuffle` 改为 `false`。
+
+`pnpm dev` 和 `pnpm build` 会用 Sharp 从已验证的公开 JPG 生成 WebP 预览图，缓存在 `node_modules/.cache/gallery/`，无需手动生成或提交。调整尺寸或压缩质量时改 [预览图生成脚本](src/gallery-previews.ts)。图库只在接近可视区域时加载预览图，点击放大时再加载对应的公开 JPG。外部图片沿用原链接。打开浏览器网络面板，检查初次访问没有请求 `assets/gallery/public/` 中的大图，刷新后顺序变化，滚动时继续加载预览图。
+
 ### 指定顺序或逐张填写说明
 
 把目录条目替换为完整的图片列表，保留所有仍需展示的图片。本地文件用 `path`，外部图片用 `src`。同一张图片同时被目录扫描和单独登记时会出现两次。
 
 ```yaml
+shuffle: false
 images:
   - path: assets/gallery/public/photo-0123456789abcdef01234567.jpg
     alt: "Sunset over the river"

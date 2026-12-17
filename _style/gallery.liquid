@@ -5,7 +5,14 @@ permalink: /_style/{{ page.fileSlug }}.css
 @import url('_components/global.css');
 @import url('_components/palette.css');
 
-.gallery {
+/* Keep lazy images out of the viewport until their final order is known. */
+@media (scripting: enabled) {
+    .gallery:not(:has(.masonry-column)) {
+        display: none;
+    }
+}
+
+.gallery:has(.masonry-column) {
     display: flex;
     gap: 0;
     align-items: flex-start;

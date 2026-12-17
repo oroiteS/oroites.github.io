@@ -1,6 +1,8 @@
 import type UserConfig from '@11ty/eleventy/UserConfig';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs/promises';
+import { stripTypeScriptTypes } from 'node:module';
+import { galleryPreview } from './src/gallery-previews.ts';
 
 const galleryOutput = 'assets/gallery/public';
 
@@ -140,6 +142,13 @@ export default async function configure(eleventyConfig: UserConfig) {
             expanded.push(image);
           }
         }
+        for (const image of expanded) {
+          if (!image.path || image.src) continue;
+          const local = path.normalize(image.path.replace(/^\/+/, ''));
+          if (path.dirname(local) === galleryOutput && photos.includes(path.basename(local))) {
+            image.preview = await galleryPreview(eleventyConfig, local);
+          }
+        }
         data.images = expanded;
       }
 
@@ -168,6 +177,13 @@ export default async function configure(eleventyConfig: UserConfig) {
       eleventyConfig.addGlobalData(dataName, () => data);
     }
   }
+
+  // Compile the shared gallery and blog lightbox script with Node's built-in type stripper.
+  const client = await fs.readFile('src/gallery-client.ts', 'utf8');
+  eleventyConfig.addTemplate('gallery-client.liquid', stripTypeScriptTypes(client), {
+    permalink: '/_scripts/_components/gallery-client.js',
+  });
+  eleventyConfig.addWatchTarget('src/gallery-client.ts', { resetConfig: true });
 
   // Watch YAML files for changes
   eleventyConfig.addWatchTarget("./site.yml", {
