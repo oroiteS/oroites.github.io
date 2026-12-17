@@ -4,23 +4,23 @@ permalink: /_style/_components/palette.css
 
 /* Color Palettes */
 :root {
-    --bg-primary: #141414; /* Main background color */
-    --bg-secondary: #1E1E1E; /* Secondary background color */
+    --bg-primary: #403F3F;
+    --bg-secondary: #4B4949;
     --text-primary: #e6ebe5;
-    --text-secondary: #9caf9e; /* A greyer version of accent color */
+    --text-secondary: #C1D0C2;
     --border-color: color-mix(in srgb, var(--bg-primary), white 20%);
-    --accent-color: #09A85A;
-    --bg-code: rgba(9, 168, 90, 0.2); /* A lighter version color of accent color */
+    --accent-color: #57DF9C;
+    --bg-code: color-mix(in srgb, var(--accent-color) 8%, var(--bg-primary));
 }
 
 [data-theme="light"] {
-    --bg-primary: #ffffff;
-    --bg-secondary: #f2f2f2;
+    --bg-primary: #F8F3E5;
+    --bg-secondary: #EFE9D9;
     --text-primary: #272211;
-    --text-secondary: #80786b;
+    --text-secondary: #6B6252;
     --border-color: color-mix(in srgb, var(--bg-primary), #141414 20%);
-    --accent-color: #ff8000;
-    --bg-code: rgba(255, 128, 0, 0.2);
+    --accent-color: #A64B00;
+    --bg-code: color-mix(in srgb, var(--accent-color) 8%, var(--bg-primary));
 }
 
 :root {
