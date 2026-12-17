@@ -11,7 +11,7 @@
 | 新增或编辑博客 | [文章登记表](metadata/blog.yml)、[正文目录](content/blog/)、[配图目录](assets/blog/) | [列表模板](_layout/_content/blog.html)、[列表样式](_style/blog.liquid) |
 | 修改博客详情页 | [详情模板](_layout/_content/_sub-pages/blog-post.html)、[详情样式](_style/_sub-pages/blog-post.liquid) | [详情页生成入口](blog-post.njk)、[Markdown 渲染](eleventy.config.ts) |
 | 修改首页介绍、教育、项目等 | [个人介绍](content/about.md)、[首页数据](metadata/about.yml)、[站点配置](site.yml) | [首页模板](_layout/_content/about.html)、[首页样式](_style/about.liquid) |
-| 增删或排列图库照片 | [图片目录](assets/gallery/)、[图库配置](metadata/gallery.yml) | [图库模板](_layout/_content/gallery.html)、[图库样式](_style/gallery.liquid)、[分栏和放大逻辑](_scripts/_components/gallery.js) |
+| 增删或排列图库照片 | 原片放在 `assets/gallery/private/`，新增或替换后运行 `pnpm gallery`。查看[导入脚本](src/gallery.swift)和[图库配置](metadata/gallery.yml) | [图库模板](_layout/_content/gallery.html)、[图库样式](_style/gallery.liquid)、[分栏和放大逻辑](_scripts/_components/gallery.js) |
 | 改导航、页面标题或副标题 | [站点配置](site.yml) 的 `pages` | [导航模板](_layout/_components/navbar.html)、[页面入口](_index.html)、[网页头部](_layout/_components/head.njk) |
 | 改默认主题、页面宽度或加载动画 | [站点配置](site.yml) 的 `default_theme`、`width`、`loader` | [配色](_style/_components/palette.liquid)、[全局样式](_style/_components/global.liquid)、[共享布局](_layout/base.njk) |
 | 改深浅主题背景、文字和链接颜色 | [配色](_style/_components/palette.liquid) 中的 `:root`（深色）和 `[data-theme="light"]`（浅色） | 主背景用 `--bg-primary`，卡片和引用块用 `--bg-secondary`。切换两种主题检查正文、链接和辅助文字的对比度 |
@@ -58,16 +58,27 @@ posts:
 
 ## 修改 Gallery
 
-先看 `metadata/gallery.yml` 的 `images`，根据当前配置选择操作方式。
+### 导入手机照片
+
+1. 将原片放在 `assets/gallery/private/` 的第一层。没有这个目录时先创建。图库中只有 `private/` 被 Git 忽略，原片、配对视频和导入记录都放在这里，不要强制加入 Git。
+2. **每次新增或替换照片后，在 macOS 项目根目录运行 `pnpm gallery`。** 只改排列顺序或图片说明时，直接编辑 `metadata/gallery.yml` 即可。本地导入需要 Swift、系统 ImageIO 和 `jpegtran`（libjpeg-turbo）。GitHub Pages 只构建导出的 JPG，无需运行导入脚本。
+3. 检查 `assets/gallery/public/` 里的网页副本，再用 `pnpm dev` 预览 `/gallery/`。检查人脸、车牌、门牌、屏幕内容及照片中可见的文字。脚本仅清除文件元数据和附带的视频，不会对画面打码。
+4. 只将确认要公开的 `photo-*.jpg` 副本加入 Git。文件名来自导出内容的摘要，原文件名与副本的对应关系见本地 `assets/gallery/private/.imports.json` 的 `filename` 字段。发布前检查 `git diff --cached --name-only`。不要把原片放到 `public/` 或其他静态资源目录。
+
+脚本读取 JPG、JPEG、HEIC、HEIF、PNG、WebP 和 AVIF 的主画面，校正方向后转成 sRGB JPG，最长边 2560 像素，小图不放大。安卓动态照片只保留静态画面，Apple Live Photo 需要提供 HEIC 或 JPG 静态原片。同目录的 MOV、MP4 和 M4V 会跳过。单独的视频不提取帧。
+
+脚本检查原片和副本的文件标识、大小及时间戳。两者都没变化时跳过，不读取图片内容，也不重写导入记录。缺少副本时会重新生成。如需原像素尺寸，运行 `pnpm gallery --full-size`，结果和独立缓存分别放在 `assets/gallery/private/full-size/` 和 `assets/gallery/private/.imports-full-size.json`。两种模式都保留原片。
+
+替换或删除原片不会自动删除旧的公开 JPG。先查导入记录，确认没有其他原片共用该副本。要撤下照片时，将原片移出 `private/` 的第一层，再从 `public/` 移除对应的 JPG，并同步更新显式列表。否则下次导入可能重新生成副本。
 
 ### 按目录自动收录
 
 ```yaml
 images:
-  - path: assets/gallery/
+  - path: assets/gallery/public/
 ```
 
-当前默认使用这个配置。直接把图片放进 `assets/gallery/` 即可，无需逐张登记。目录路径末尾的 `/` 触发扫描。`eleventy.config.ts` 只读取该目录的直接子文件，支持 JPG、JPEG、PNG、GIF、WebP、AVIF 和 SVG。
+默认扫描已导出的网页副本，无需逐张登记。保留目录末尾的 `/`。构建时会核对公开文件名与内容摘要，手动改名或覆盖文件会影响收录。
 
 ### 指定顺序或逐张填写说明
 
@@ -75,13 +86,13 @@ images:
 
 ```yaml
 images:
-  - path: assets/gallery/sunset.jpg
+  - path: assets/gallery/public/photo-0123456789abcdef01234567.jpg
     alt: "Sunset over the river"
   - src: https://example.com/photo.jpg
     alt: "A mountain landscape"
 ```
 
-删除图片前检查显式列表和其他页面引用。打开 `/gallery/` 检查顺序和加载情况。改分栏时验证 480px 及以下一列、481–768px 两列、更宽时三列。改图片放大功能时，同时检查图库和博客正文图片，确认关闭按钮、点击背景和 Escape 都能关闭。放大层的结构和样式分别在 `_layout/base.njk` 和 `_style/_components/global.liquid`。
+将示例文件名换成实际生成的文件名。仅从列表去掉条目不会撤下已提交的图片文件。删除图片前检查显式列表和其他页面引用。打开 `/gallery/` 检查顺序和加载情况。改分栏时验证 480px 及以下一列、481–768px 两列、更宽时三列。改图片放大功能时，同时检查图库和博客正文图片，确认关闭按钮、点击背景和 Escape 都能关闭。放大层的结构和样式分别在 `_layout/base.njk` 和 `_style/_components/global.liquid`。
 
 ## 其他常见改动
 

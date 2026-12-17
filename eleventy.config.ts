@@ -1,4 +1,28 @@
 import type UserConfig from '@11ty/eleventy/UserConfig';
+import { createHash } from 'node:crypto';
+import * as fs from 'node:fs/promises';
+
+const galleryOutput = 'assets/gallery/public';
+
+/** Limit gallery enumeration and copying to files produced by the local photo importer. */
+async function publicPhotos() {
+  const entries = await fs.readdir(galleryOutput, { withFileTypes: true }).catch(error => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  const names: string[] = [];
+  for (const entry of entries) {
+    if (!entry.isFile() || !/^photo-[a-f0-9]{24}\.jpg$/.test(entry.name)) continue;
+    const bytes = await fs.readFile(`${galleryOutput}/${entry.name}`);
+    const id = createHash('sha256').update(bytes).digest('hex').slice(0, 24);
+    if (entry.name !== `photo-${id}.jpg`) {
+      throw new Error(`Changed gallery image: ${entry.name}. Re-import the original with pnpm gallery.`);
+    }
+    names.push(entry.name);
+  }
+  return names.sort();
+}
+
 /** Serve fonts, icons, and math styles locally so the loader never waits for a CDN. */
 function copyThemeAssets(config: UserConfig) {
   const dependencies = {
@@ -22,9 +46,9 @@ function copyThemeAssets(config: UserConfig) {
 
 /** Configure YAML pages, Markdown rendering, and blog pagination. */
 export default async function configure(eleventyConfig: UserConfig) {
-  const fs = await import('fs/promises');
   const yaml = await import('js-yaml');
   const path = await import('path');
+  const photos = await publicPhotos();
   const siteContent = await fs.readFile('./site.yml', 'utf-8');
   const siteData = yaml.load(siteContent);
   siteData.baseurl = (process.env.PAGES_BASE_PATH ?? siteData.baseurl ?? '').replace(/\/$/, '');
@@ -95,10 +119,18 @@ export default async function configure(eleventyConfig: UserConfig) {
         const imageExts = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.avif', '.svg']);
         const expanded = [];
         for (const image of (data.images || [])) {
+          if (image.path) {
+            const local = path.normalize(image.path.replace(/^\/+/, ''));
+            if (local.startsWith('assets/gallery/') && local !== galleryOutput + '/' &&
+                !photos.includes(path.relative(galleryOutput, local))) {
+              throw new Error('Gallery originals are private. Reference an imported JPG in assets/gallery/public/.');
+            }
+          }
           if (image.path && image.path.endsWith('/')) {
             const dirPath = path.join('./', image.path);
-            let dirEntries = [];
-            try { dirEntries = await fs.readdir(dirPath); } catch { }
+            const dirEntries = path.resolve(dirPath) === path.resolve(galleryOutput)
+              ? photos
+              : await fs.readdir(dirPath);
             for (const entry of dirEntries) {
               if (imageExts.has(path.extname(entry).toLowerCase())) {
                 expanded.push({ ...image, path: '/' + image.path + entry });
@@ -148,13 +180,21 @@ export default async function configure(eleventyConfig: UserConfig) {
     resetConfig: true
   });
 
-  eleventyConfig.addWatchTarget("./assets/gallery/", { resetConfig: true });
+  eleventyConfig.addWatchTarget(galleryOutput + "/", { resetConfig: true });
 
   // Copy files to output
   copyThemeAssets(eleventyConfig);
   eleventyConfig.addPassthroughCopy("_pages");
   eleventyConfig.addPassthroughCopy("_scripts");
-  eleventyConfig.addPassthroughCopy("assets");
+  // Camera originals stay local, even when building a preview outside Git.
+  for (const entry of await fs.readdir("assets")) {
+    if (entry !== "gallery" && !entry.startsWith(".")) {
+      eleventyConfig.addPassthroughCopy(`assets/${entry}`);
+    }
+  }
+  for (const name of photos) {
+    eleventyConfig.addPassthroughCopy(`${galleryOutput}/${name}`);
+  }
 
   // Add global data from site.yml
   eleventyConfig.addGlobalData("site", () => siteData);
@@ -164,7 +204,6 @@ export default async function configure(eleventyConfig: UserConfig) {
 
   // Add renderFile filter to include markdown content
   eleventyConfig.addAsyncShortcode("renderFile", async function (filePath) {
-    const fs = await import('fs/promises');
     const taskLists = await import('markdown-it-task-lists');
     const markdownIt = await import('markdown-it');
     const md = markdownIt.default();

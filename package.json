@@ -6,6 +6,7 @@
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "scripts": {
+    "gallery": "swift src/gallery.swift",
     "dev": "eleventy --config=eleventy.config.ts --serve",
     "build": "eleventy --config=eleventy.config.ts"
   },
