@@ -1,42 +1,54 @@
-tagline: "[Work](#). Address. [Contacts](#). Motto. Etc."
-
-end-tagline: You can even add a little note about which of these is the best way to reach you.
-
-# Optional sections
+tagline: "[GitHub](https://github.com/oroiteS) · Personalized LLMs · Agent Memory"
 profile:
-  picture: /assets/pfp.png # replace with your profile picture
-  caption: An Indian nuclear theoretical physicist who is widely credited as the "father of the Indian nuclear programme"
+  picture: /assets/avatar.jpg
+  caption: "@oroiteS"
 
-news:
-  feature-title: news
+education:
   items:
-    - date: "[Aug 1948]"
-      description: "The first Chairman of the [Atomic Energy Commission](#) of India, serving from its establishment on August 10, 1948."
-    - date: "[Oct 1935]"
-      description: "Contributions to the understanding of cosmic rays and electron-positron scattering"
-
+    - school: Shanghai University of Electric Power
+      degree: Bachelor’s degree in Computer Science and Technology
+      date: 2022–2026
+    - school: Hefei University of Technology
+      degree: Master’s student in Computer Technology
+      date: 2026–present
 
 publications:
-  feature-title: selected publications
+  items: []
+
+preprints:
+  items: []
+
+projects:
   items:
-    - title: "The Scattering of Positrons by Electrons with Exchange on Dirac's Theory of the Positron"
-      date: "Published in 1935"
-      authors: "[Bhabha, H.J.](#), [Carloni Calame](#)"
-      journal: The collision and consequent scattering of one electron by another.
-      tags: { subject: physics, bg_color: skyblue, text_color: black } # replace with your paper's subject and desired tag colors
-      links: [
-        { name: Scholar, url: /tsr-page/, icon: fa-brands fa-google-scholar }, # replace with your paper link and icon if desired
-        { name: Slides, url: /tsr-page/ },
-        { name: PDF, url: /tsr-page/, icon: fa-solid fa-file-pdf },
-      ]
+    - title: Homebrew Tap
+      url: https://github.com/oroiteS/homebrew-tap
+      description: A Homebrew tap for installing and updating macOS apps I maintain, including TodoLite and SFTP UI.
+    - title: SFTP UI
+      url: https://github.com/oroiteS/sftp-ui
+      description: A native macOS app for transferring files between local and remote folders in a two-pane view.
+    - title: CCF for Zotero
+      url: https://github.com/oroiteS/ccf-for-zotero
+      description: My fork of a Zotero plugin that shows CCF and CAS rankings for journals and conferences offline.
+    - title: Residential Energy Intelligence Agent Platform
+      url: https://github.com/oroiteS/residential-energy-intelligence-agent-platform
+      description: Analyzes household electricity use, detects unusual patterns, and forecasts demand.
+
+skills:
+  items:
+    - title: Paper Interpreter
+      url: https://github.com/oroiteS/paper-interpreter
+      description: Helps me screen papers, ask questions as I read, and check my notes against the original text.
+    - title: CS Literature Pipeline
+      url: https://github.com/oroiteS/CS-literature-pipeline
+      description: Tracks new computer science papers with open-source code and filters out repeat recommendations.
+    - title: GPT Image Optimizer
+      url: https://github.com/oroiteS/gpt-image-optimizer
+      description: Expands a short image idea into a prompt with details about composition, lighting, and style.
+
+news:
+  feature-title: News
+  items: []
 
 blog:
-  feature-title: latest blog posts
-  items:
-    - title: Visionary Scientist
-      date: May 20, 1954
-      link: /tsr-page/ # replace with your blog post link
-
-    - title: Nuclear Pioneer
-      date: Aug 10, 1948
-      path: content/blog/my-latest-blog-post.md # replace with your blog post path
+  feature-title: Latest Blog Posts
+  items: []

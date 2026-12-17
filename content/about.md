@@ -1,6 +1,5 @@
-Tell your story to the world, just like your first print [("Hello World")](#). The directories without '_' in the beginning are user editable and can be customized as per your design requirement. For example, `content/`, `metadata/`, `assests/` and `site.yml`. Since the theme is built on Eleventy, which is designed for a Node.js engine. You can start using this template in a single command (follow **Getting Started** in [README.md](https://github.com/iam-tsr/tsr-page?tab=readme-ov-file#getting-started)). I haven't created a YML facility for the color scheme, which I felt was not required since it will give you a better understanding for changing the color scheme through the liquid file - `_style/_components/palette.liquid`.
+I’m a master’s student in Computer Technology at Hefei University of Technology, advised by [Min Hou](https://scholar.google.com/citations?user=ENdvgjYAAAAJ&hl=zh-CN). I earned my bachelor’s degree in Computer Science and Technology at Shanghai University of Electric Power (SHIEP/SUEP).
 
-Useful resources where can get icons and loader:
+I study **personalized large language models (LLMs)** at the intersection of **user modeling** and **agent memory**. I want agents to remember people’s preferences and experiences across conversations. A central question in my research is how an agent can tell when to draw on a memory, how to use it in context, and when to leave it out.
 
-- Icons - [Font Awesome](https://fontawesome.com/)
-- Loader - [CSS Loader](https://css-loaders.com/)
+I also build small tools and agent skills for my own work. I’m experimenting with ways to work with AI on increasingly complex tasks, from screening papers to checking my reading notes against the original text.

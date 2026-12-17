@@ -1,7 +1,33 @@
-export default async function (eleventyConfig) {
+import type UserConfig from '@11ty/eleventy/UserConfig';
+/** Serve fonts, icons, and math styles locally so the loader never waits for a CDN. */
+function copyThemeAssets(config: UserConfig) {
+  const dependencies = {
+    'katex/dist/katex.min.css': 'katex/katex.min.css',
+    'katex/dist/fonts': 'katex/fonts',
+    'katex/LICENSE': 'katex/LICENSE',
+    '@fortawesome/fontawesome-free/css/all.min.css': 'icons/css/all.min.css',
+    '@fortawesome/fontawesome-free/webfonts': 'icons/webfonts',
+    '@fortawesome/fontawesome-free/LICENSE.txt': 'icons/LICENSE.txt',
+    '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2': 'inter/latin.woff2',
+    '@fontsource-variable/inter/LICENSE': 'inter/LICENSE',
+    '@fontsource/cousine/files/cousine-latin-400-normal.woff2': 'cousine/latin.woff2',
+    '@fontsource/cousine/LICENSE': 'cousine/LICENSE',
+    '@fontsource/roboto/files/roboto-latin-400-normal.woff2': 'roboto/latin.woff2',
+    '@fontsource/roboto/LICENSE': 'roboto/LICENSE',
+  };
+  for (const [source, target] of Object.entries(dependencies)) {
+    config.addPassthroughCopy({ [`node_modules/${source}`]: `_vendor/${target}` });
+  }
+}
+
+/** Configure YAML pages, Markdown rendering, and blog pagination. */
+export default async function configure(eleventyConfig: UserConfig) {
   const fs = await import('fs/promises');
   const yaml = await import('js-yaml');
   const path = await import('path');
+  const siteContent = await fs.readFile('./site.yml', 'utf-8');
+  const siteData = yaml.load(siteContent);
+  siteData.baseurl = (process.env.PAGES_BASE_PATH ?? siteData.baseurl ?? '').replace(/\/$/, '');
   const markdownIt = await import('markdown-it');
   const taskLists = await import('markdown-it-task-lists');
   const texmath = await import('markdown-it-texmath');
@@ -28,7 +54,8 @@ export default async function (eleventyConfig) {
   // Wrap images in <figure> with alt text as <figcaption>
   md.renderer.rules.image = function (tokens, idx, options, env, self) {
     const token = tokens[idx];
-    const src = token.attrGet('src') || '';
+    const source = token.attrGet('src') || '';
+    const src = source.startsWith('/assets/') ? siteData.baseurl + source : source;
     const alt = token.content || '';
     const title = token.attrGet('title') || '';
     const titleAttr = title ? ` title="${md.utils.escapeHtml(title)}"` : '';
@@ -38,9 +65,6 @@ export default async function (eleventyConfig) {
     }
     return img;
   };
-
-  const siteContent = await fs.readFile('./site.yml', 'utf-8');
-  const siteData = yaml.load(siteContent);
 
   // Load all YAML files from data directory
   const dataDir = './metadata';
@@ -63,17 +87,6 @@ export default async function (eleventyConfig) {
           }
           if (item.link) {
             item.external = true;
-          }
-        }
-      }
-
-      if (dataName === 'projects') {
-        for (const section of (data.sections || [])) {
-          for (const project of (section.projects || [])) {
-            if (project.image && !project.image.startsWith('http://') && !project.image.startsWith('https://')) {
-              project.imageLocal = true;
-              if (!project.image.startsWith('/')) project.image = '/' + project.image;
-            }
           }
         }
       }
@@ -135,12 +148,13 @@ export default async function (eleventyConfig) {
     resetConfig: true
   });
 
+  eleventyConfig.addWatchTarget("./assets/gallery/", { resetConfig: true });
+
   // Copy files to output
+  copyThemeAssets(eleventyConfig);
   eleventyConfig.addPassthroughCopy("_pages");
   eleventyConfig.addPassthroughCopy("_scripts");
-  eleventyConfig.addPassthroughCopy("_style");
   eleventyConfig.addPassthroughCopy("assets");
-  eleventyConfig.addPassthroughCopy("content");
 
   // Add global data from site.yml
   eleventyConfig.addGlobalData("site", () => siteData);
@@ -161,6 +175,16 @@ export default async function (eleventyConfig) {
     return md.render(content);
   });
 
+  /** Prefix local assets with the deployment path and preserve external URLs. */
+  eleventyConfig.addFilter('assetUrl', (url: string) =>
+    /^(?:[a-z]+:|\/\/)/i.test(url) ? url : siteData.baseurl + '/' + url.replace(/^\/+/, '')
+  );
+
+  /** Remove indentation on lines left empty by template conditions. */
+  eleventyConfig.addTransform('trimIndent', function (html: string) {
+    return this.page.outputPath?.endsWith('.html') ? html.replace(/^[ \t]+$/gm, '') : html;
+  });
+
   // Add JSON filter for serializing data
   eleventyConfig.addFilter("json", (value) => {
     return JSON.stringify(value);
@@ -174,6 +198,7 @@ export default async function (eleventyConfig) {
   });
 
   return {
+    templateFormats: ["html", "liquid", "njk"],
     pathPrefix: siteData.baseurl,
     dir: {
       input: ".",

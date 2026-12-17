@@ -18,13 +18,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Initialize navbar progress bar
     initNavbarProgress();
-
-    // Set current year in footer
-    const yearElement = document.getElementById("current-year");
-    if (yearElement) {
-        yearElement.textContent = new Date().getFullYear();
-    }
-
 });
 
 // Hide loader when the entire page (including all images/fonts) is fully loaded

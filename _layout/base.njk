@@ -3,8 +3,8 @@
   {% include "_components/head.njk" %}
   <body>
     <div class="lightbox" id="lightbox">
-        <button class="lightbox-close" id="lightboxClose">&times;</button>
-        <img src="" alt="" id="lightboxImg" loading="lazy">
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close image">&times;</button>
+        <img src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27/%3E" alt="" id="lightboxImg" loading="lazy">
     </div>
 
     <div id="loader-wrapper">
@@ -16,13 +16,11 @@
     </div>
     {% include "_components/navbar.html" %}
     {{ content | safe }}
-    {% include "_components/footer.html" %}
+    <script src="{{ site.baseurl }}/_scripts/_components/theme.js"></script>
+    <script src="{{ site.baseurl }}/_scripts/_components/scroll_top.js"></script>
+    <script src="{{ site.baseurl }}/_scripts/_components/progress_bar.js"></script>
+    <script src="{{ site.baseurl }}/_scripts/_components/hamburger.js"></script>
+    <script src="{{ site.baseurl }}/_scripts/_components/gallery.js"></script>
+    <script src="{{ site.baseurl }}/_scripts/global.js"></script>
   </body>
-
-  <script src="{{ site.baseurl }}/_scripts/_components/theme.js"></script>
-  <script src="{{ site.baseurl }}/_scripts/_components/scroll_top.js"></script>
-  <script src="{{ site.baseurl }}/_scripts/_components/progress_bar.js"></script>
-  <script src="{{ site.baseurl }}/_scripts/_components/hamburger.js"></script>
-  <script src="{{ site.baseurl }}/_scripts/_components/gallery.js"></script>
-  <script src="{{ site.baseurl }}/_scripts/global.js"></script>
 </html>

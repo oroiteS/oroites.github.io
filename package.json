@@ -1,17 +1,21 @@
 {
-  "name": "tsr-page",
-  "version": "0.2.2",
-  "description": "Academic profile template for scholars and designers. Powered by Eleventy & tsr-page theme.",
-  "scripts": {
-    "dev": "eleventy --serve",
-    "build": "eleventy"
-  },
-  "keywords": [],
-  "author": "TSR",
+  "name": "oroite-home",
+  "private": true,
+  "author": "oroiteS",
   "license": "MIT",
   "type": "module",
-  "dependencies": {
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev": "eleventy --config=eleventy.config.ts --serve",
+    "build": "eleventy --config=eleventy.config.ts"
+  },
+  "devDependencies": {
     "@11ty/eleventy": "^3.1.2",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource/cousine": "^5.3.1",
+    "@fontsource/roboto": "^5.3.1",
+    "@fortawesome/fontawesome-free": "7.3.0",
+    "js-yaml": "^4.1.0",
     "katex": "^0.16.33",
     "markdown-it": "^14.1.1",
     "markdown-it-task-lists": "^2.1.1",

@@ -5,6 +5,10 @@ permalink: /_style/{{ page.fileSlug }}.css
 @import url('_components/global.css');
 @import url('_components/palette.css');
 
+main {
+    padding-top: 7.5rem;
+}
+
 .first_name {
     font-size: var(--h1);
     color: var(--text-primary);
@@ -22,7 +26,8 @@ permalink: /_style/{{ page.fileSlug }}.css
 
 .tagline {
     margin: 0;
-    margin-bottom: 1rem;
+    margin-bottom: 2rem;
+    text-wrap: balance;
 }
 
 .tagline a:hover {
@@ -33,8 +38,46 @@ permalink: /_style/{{ page.fileSlug }}.css
     visibility: hidden;
 }
 
-.content {
-    margin-bottom: 3rem;
+.about-content section + section,
+.features > * {
+    margin-top: 2.5rem;
+}
+
+.about-content .content p {
+    line-height: 1.8;
+}
+
+#education {
+    clear: both;
+}
+
+#education article {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 1.5rem;
+    align-items: baseline;
+}
+
+#education p {
+    grid-column: 1 / -1;
+}
+
+.education-date {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+}
+
+section article + article {
+    margin-top: 1rem;
+}
+
+section h3 {
+    font-size: var(--h4);
+    font-weight: var(--medium);
+}
+
+.features a:hover {
+    text-decoration: underline;
 }
 
 /* About Content */
@@ -55,23 +98,15 @@ permalink: /_style/{{ page.fileSlug }}.css
 .profile-caption {
     color: var(--text-secondary);
     font-family: "Cousine", monospace;
-    text-align: center;
     max-width: 250px;
     text-align: left;
 }
 
-/* news, blog & publication*/
-.features {
-    display: flex;
-    row-gap: 2.5rem;
-    flex-wrap: wrap;
-}
-
 .feature-title {
     font-size: var(--h2);
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
     font-weight: var(--normal);
-    line-height: 1;
+    line-height: 1.25;
 }
 
 .blog-title {
@@ -170,9 +205,18 @@ permalink: /_style/{{ page.fileSlug }}.css
 
 @media (max-width: 674px) {
 
+    #education article {
+        grid-template-columns: 1fr;
+    }
+
+    .education-date {
+        grid-row: 3;
+        font-size: var(--small);
+    }
+
     .about-content img {
         margin-top: 1rem;
-        max-width: 100%;
+        max-width: min(250px, 100%);
     }
 
     .profile-picture {

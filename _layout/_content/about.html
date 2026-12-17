@@ -8,40 +8,41 @@
 <div class="about-content">
     {% if about.profile.picture %}
     <div class="profile-picture">
-        <img src="{{ site.baseurl }}{{ about.profile.picture }}" alt="Profile Picture" loading="lazy"/>
+        <img src="{{ site.baseurl }}{{ about.profile.picture }}" alt="{{ site.nickname }}">
         <p class="profile-caption">{{ about.profile.caption }}</p>
     </div>
     {% endif %}
 
-    <div class="content">
-        {% renderFile "./content/about.md" %}
-    </div>
+    <section id="about-me">
+        <h2 class="feature-title">About Me</h2>
+        <div class="content">
+            {% renderFile "./content/about.md" %}
+        </div>
+    </section>
+
+    <section id="education">
+        <h2 class="feature-title">Education</h2>
+        {% for entry in about.education.items %}
+        <article>
+            <h3>{{ entry.school }}</h3>
+            {% if entry.date %}<span class="education-date">{{ entry.date }}</span>{% endif %}
+            <p>{{ entry.degree }}</p>
+        </article>
+        {% endfor %}
+    </section>
 </div>
 
 <div class="features">
-    <div class="news-feed">
-        {% if about.news.feature-title %}
-        {% if about.news.items and about.news.items.length > 0 %}
-        <h3 class="feature-title">{{ about.news.feature-title }}</h3>
-        {% for news in about.news.items %}
-        <article class="news-card">
-            <span class="news-date">{{ news.date }}</span>
-            <span class="description">{{ news.description | markdownify }}</span>
-        </article>
-        {% endfor %}
-        {% endif %}
-        {% endif %}
-    </div>
-
-    <div class="publication-feed">
-        {% if about.publications.feature-title %}
-        {% if about.publications.items and about.publications.items.length > 0 %}
-        <h3 class="feature-title">{{ about.publications.feature-title }}</h3>
-        {% for publication in about.publications.items %}
+    {% assign groups = "publications,preprints" | split: "," %}
+    {% for group in groups %}
+    {% if about[group].items.size > 0 %}
+    <section id="{{ group }}">
+        <h2 class="feature-title">{{ group | capitalize }}</h2>
+        {% for publication in about[group].items %}
         <article class="publication-card">
             <p class="publication-date">{{ publication.date }}</p>
             <div class="publication-card-meta">
-                <h4 class="publication-title">{{ publication.title }}</h4>
+                <h3 class="publication-title">{{ publication.title }}</h3>
                 {% if publication.tags %}
                 <div class="publication-card-tags">
                     {% if publication.tags.bg_color and publication.tags.text_color %}
@@ -58,21 +59,53 @@
             <p class="journal">{{ publication.journal }}</p>
             {% for link in publication.links %}
             {% if link.icon %}
-            <a class="button" href="{{ link.url }}" target="_blank" rel="noopener noreferrer"><i
+            <a class="button" href="{{ link.url | default: link.src | assetUrl }}" target="_blank" rel="noopener noreferrer"><i
                     class="{{ link.icon }}"></i>{{ link.name }}</a>
             {% else %}
-            <a class="button" href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.name }}</a>
+            <a class="button" href="{{ link.url | default: link.src | assetUrl }}" target="_blank" rel="noopener noreferrer">{{ link.name }}</a>
             {% endif %}
             {% endfor %}
         </article>
         {% endfor %}
-        {% endif %}
-        {% endif %}
-    </div>
+    </section>
+    {% endif %}
+    {% endfor %}
 
+    {% assign repoGroups = "projects,skills" | split: "," %}
+    {% for group in repoGroups %}
+    {% if about[group].items.size > 0 %}
+    <section id="{{ group }}">
+        <h2 class="feature-title">{{ group | capitalize }}</h2>
+        {% for item in about[group].items %}
+        <article>
+            <h3>
+                {% if item.url %}
+                <a href="{{ item.url | assetUrl }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
+                {% else %}
+                {{ item.title }}
+                {% endif %}
+            </h3>
+            <p>{{ item.description | markdownify }}</p>
+        </article>
+        {% endfor %}
+    </section>
+    {% endif %}
+    {% endfor %}
+
+    {% if about.news.items.size > 0 %}
+    <div class="news-feed">
+        <h3 class="feature-title">{{ about.news.feature-title }}</h3>
+        {% for news in about.news.items %}
+        <article class="news-card">
+            <span class="news-date">{{ news.date }}</span>
+            <span class="description">{{ news.description | markdownify }}</span>
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if about.blog.items.size > 0 %}
     <div class="blog-feed">
-        {% if about.blog.feature-title %}
-        {% if about.blog.items and about.blog.items.length > 0 %}
         <h3 class="feature-title">{{ about.blog.feature-title }}</h3>
         {% for blog in about.blog.items %}
         <article class="blog-card">
@@ -87,7 +120,6 @@
             <p class="description">{{ blog.description }}</p>
         </article>
         {% endfor %}
-        {% endif %}
-        {% endif %}
     </div>
+    {% endif %}
 </div>

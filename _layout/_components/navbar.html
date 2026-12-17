@@ -1,7 +1,7 @@
 <header>
     <nav>
         <a href="{{ site.baseurl }}{{ site.pages[0].url }}" class="logo" data-link>{{ site.nickname }}</a>
-        <button class="hamburger" aria-label="Toggle menu">
+        <button type="button" class="hamburger" aria-label="Toggle menu">
             <span class="bar"></span>
             <span class="bar"></span>
             <span class="bar"></span>
@@ -9,13 +9,13 @@
         <div class="nav-links">
             {% for page in site.pages %}
             {% set pageLink = page.url | default(page.path) %}
-            {% if 'http' in pageLink or '.pdf' in pageLink %}
-            <a href="{{ site.baseurl }}{{ pageLink }}" class="nav-link" target="_blank">{{ page.title }}</a>
+            {% if '://' in pageLink %}
+            <a href="{{ pageLink }}" class="nav-link" target="_blank" rel="noopener noreferrer">{{ page.title }}</a>
             {% else %}
             <a href="{{ site.baseurl }}{{ pageLink }}" class="nav-link" data-link>{{ page.title }}</a>
             {% endif %}
             {% endfor %}
-            <i id="theme-toggle" class="fa-solid fa-sun theme-icon"></i>
+            <button type="button" id="theme-toggle" aria-label="Toggle light and dark themes" class="fa-solid fa-sun theme-icon"></button>
         </div>
     </nav>
 </header>
