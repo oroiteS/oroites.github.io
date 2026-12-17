@@ -14,6 +14,7 @@
 | 增删或排列图库照片 | [图片目录](assets/gallery/)、[图库配置](metadata/gallery.yml) | [图库模板](_layout/_content/gallery.html)、[图库样式](_style/gallery.liquid)、[分栏和放大逻辑](_scripts/_components/gallery.js) |
 | 改导航、页面标题或副标题 | [站点配置](site.yml) 的 `pages` | [导航模板](_layout/_components/navbar.html)、[页面入口](_index.html)、[网页头部](_layout/_components/head.njk) |
 | 改默认主题、页面宽度或加载动画 | [站点配置](site.yml) 的 `default_theme`、`width`、`loader` | [配色](_style/_components/palette.liquid)、[全局样式](_style/_components/global.liquid)、[共享布局](_layout/base.njk) |
+| 改深浅主题背景、文字和链接颜色 | [配色](_style/_components/palette.liquid) 中的 `:root`（深色）和 `[data-theme="light"]`（浅色） | 主背景用 `--bg-primary`，卡片和引用块用 `--bg-secondary`。切换两种主题检查正文、链接和辅助文字的对比度 |
 
 ## 新增或编辑博客
 
@@ -107,7 +108,7 @@ git diff --check               # 检查改动中的空白问题
 
 仓库为 `oroiteS/oroites.github.io`，主页发布在 `https://oroites.github.io/`。推送到 `main` 会触发 [部署工作流](.github/workflows/deploy.yml)，由 GitHub Actions 安装依赖、构建并发布 `_site/`。无需提交生成目录。发布后在 Actions 检查 `build` 和 `deploy` 两个任务，再访问线上首页、博客和图库。
 
-若推送后没有触发部署，用 `gh run list --workflow deploy.yml --event push --commit "$(git rev-parse HEAD)"` 核对当前提交。这个仓库保留了 fork 关系，首次启用时还要检查 Actions 页面的 fork 工作流提示。手动发布成功只能证明构建和部署正常，不能验证推送触发器。
+若推送后没有触发部署，用 `gh run list --workflow deploy.yml --event push --commit "$(git rev-parse HEAD)"` 核对当前提交，再检查工作流是否启用以及 Settings → Pages 的发布来源是否为 GitHub Actions。
 
 如果需要重新发布远端 `main` 的现有版本，在 Actions → Deploy homepage to GitHub Pages → Run workflow 中选择 `main`，或在仓库根目录运行 `gh workflow run deploy.yml --ref main`。用 `gh run list --workflow deploy.yml --limit 3` 查找对应的运行记录，再用 `gh run watch <运行编号> --exit-status` 跟踪结果。手动发布不会包含尚未推送的本地改动。
 
