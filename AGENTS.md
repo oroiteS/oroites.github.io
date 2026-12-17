@@ -107,4 +107,6 @@ git diff --check               # 检查改动中的空白问题
 
 仓库为 `oroiteS/oroites.github.io`，主页发布在 `https://oroites.github.io/`。推送到 `main` 会触发 [部署工作流](.github/workflows/deploy.yml)，由 GitHub Actions 安装依赖、构建并发布 `_site/`。无需提交生成目录。发布后在 Actions 检查 `build` 和 `deploy` 两个任务，再访问线上首页、博客和图库。
 
+如果需要重新发布远端 `main` 的现有版本，在 Actions → Deploy homepage to GitHub Pages → Run workflow 中选择 `main`，或在仓库根目录运行 `gh workflow run deploy.yml --ref main`。用 `gh run list --workflow deploy.yml --limit 3` 查找对应的运行记录，再用 `gh run watch <运行编号> --exit-status` 跟踪结果。手动发布不会包含尚未推送的本地改动。
+
 根域名部署时保持 `site.yml` 中的 `baseurl` 为空。工作流通过 `PAGES_BASE_PATH` 传入 GitHub Pages 的实际路径。模板中本地资源用 `assetUrl` 过滤器，站内页面链接按现有模板拼接 `site.baseurl`，避免写死部署前缀。
