@@ -30,7 +30,7 @@ main {
     text-wrap: balance;
 }
 
-.tagline a:hover {
+.profile-contacts a:hover {
     text-decoration: underline;
 }
 
@@ -86,20 +86,81 @@ section h3 {
 }
 
 .about-content img {
+    display: block;
     max-width: 250px;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
 }
 
 .profile-picture {
     float: right;
+    width: min(250px, 100%);
     margin: 0 0 0 2rem;
 }
 
-.profile-caption {
+.profile-contacts {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: 0.65rem;
     color: var(--text-secondary);
     font-family: "Cousine", monospace;
-    max-width: 250px;
-    text-align: left;
+    font-size: var(--small);
+}
+
+.profile-contacts a,
+.profile-email {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+}
+
+.profile-contacts a {
+    gap: 0.4rem;
+}
+
+.profile-contacts i {
+    font-size: 1rem;
+}
+
+.profile-email {
+    position: relative;
+}
+
+#copy-email {
+    width: 2.25rem;
+    height: 2.5rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+#copy-email:is(:hover, :focus-visible) {
+    color: var(--accent-color);
+}
+
+.copy-status:not(:empty) {
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.3rem;
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    font: var(--very-small) Inter, sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.manual-email {
+    width: 100%;
+    border: 0;
+    padding: 0.3rem 0;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font: inherit;
+    text-align: center;
 }
 
 .feature-title {
@@ -225,8 +286,7 @@ section h3 {
         display: block;
     }
 
-    .profile-caption {
-        max-width: 100%;
+    .profile-contacts {
         margin-bottom: 1rem;
     }
 }

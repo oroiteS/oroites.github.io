@@ -178,12 +178,15 @@ export default async function configure(eleventyConfig: UserConfig) {
     }
   }
 
-  // Compile the shared gallery and blog lightbox script with Node's built-in type stripper.
-  const client = await fs.readFile('src/gallery-client.ts', 'utf8');
-  eleventyConfig.addTemplate('gallery-client.liquid', stripTypeScriptTypes(client), {
-    permalink: '/_scripts/_components/gallery-client.js',
-  });
-  eleventyConfig.addWatchTarget('src/gallery-client.ts', { resetConfig: true });
+  // Compile browser scripts with Node's built-in type stripper.
+  for (const name of ['gallery-client', 'contact']) {
+    const source = `src/${name}.ts`;
+    const client = await fs.readFile(source, 'utf8');
+    eleventyConfig.addTemplate(`${name}.liquid`, stripTypeScriptTypes(client), {
+      permalink: `/_scripts/_components/${name}.js`,
+    });
+    eleventyConfig.addWatchTarget(source, { resetConfig: true });
+  }
 
   // Watch YAML files for changes
   eleventyConfig.addWatchTarget("./site.yml", {

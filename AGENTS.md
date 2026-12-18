@@ -46,7 +46,8 @@ posts:
 | --- | --- |
 | About Me 正文、研究方向、导师链接 | `content/about.md`，由首页模板直接读取 |
 | 问候语、姓名、导航昵称 | `site.yml` 的 `greeting`、`first_name`、`middle_name`、`last_name`、`nickname` |
-| 标语、头像和头像说明 | `metadata/about.yml` 的 `tagline`、`profile.picture`、`profile.caption`。当前头像和 `site.yml` 的 `icon` 共用 [avatar.jpg](assets/avatar.jpg)，只换头像时使用新文件名 |
+| 标语和头像 | `metadata/about.yml` 的 `tagline`、`profile.picture`。当前头像和 `site.yml` 的 `icon` 共用 [avatar.jpg](assets/avatar.jpg)，只换头像时使用新文件名 |
+| 头像下的联系方式 | `metadata/about.yml` 的 `profile.github` 填不带 `@` 的用户名，`profile.email` 填公开邮箱。邮件链接和复制按钮共用这个地址。修改复制反馈时看 [src/contact.ts](src/contact.ts)，测试剪贴板可用和被拒绝时的表现 |
 | Education | `metadata/about.yml` → `education.items`，每项填 `school`、`degree`、`date` |
 | Projects、Skills | `metadata/about.yml` → `projects.items` 或 `skills.items`，每项填 `title`、`url`、`description` |
 | Publications、Preprints | `metadata/about.yml` → `publications.items` 或 `preprints.items`，每项填 `title`、`date`、`authors`、`journal`，按需加 `tags` 和 `links` |

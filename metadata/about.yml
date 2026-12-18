@@ -1,7 +1,8 @@
-tagline: "[GitHub](https://github.com/oroiteS) · Personalized LLMs · Agent Memory"
+tagline: "Personalized LLMs · Agent Memory"
 profile:
   picture: /assets/avatar.jpg
-  caption: "@oroiteS"
+  github: oroiteS
+  email: yyk@mail.hfut.edu.cn
 
 education:
   items:

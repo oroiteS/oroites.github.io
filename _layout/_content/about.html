@@ -9,7 +9,26 @@
     {% if about.profile.picture %}
     <div class="profile-picture">
         <img src="{{ site.baseurl }}{{ about.profile.picture }}" alt="{{ site.nickname }}">
-        <p class="profile-caption">{{ about.profile.caption }}</p>
+        <div class="profile-contacts">
+            <a href="https://github.com/{{ about.profile.github }}" target="_blank" rel="noopener noreferrer"
+               aria-label="GitHub @{{ about.profile.github }}">
+                <i class="fa-brands fa-github" aria-hidden="true"></i>@{{ about.profile.github }}
+            </a>
+            {% if about.profile.email %}
+            <span aria-hidden="true">·</span>
+            <div class="profile-email">
+                <a href="mailto:{{ about.profile.email | escape }}" title="{{ about.profile.email | escape }}">
+                    <i class="fa-regular fa-envelope" aria-hidden="true"></i>Email
+                </a>
+                <button type="button" id="copy-email" aria-label="Copy email address" title="Copy email address" hidden>
+                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                </button>
+                <span class="copy-status" role="status"></span>
+            </div>
+            <input class="manual-email" aria-label="Email address to copy" value="{{ about.profile.email | escape }}" readonly hidden>
+            <script defer src="{{ site.baseurl }}/_scripts/_components/contact.js"></script>
+            {% endif %}
+        </div>
     </div>
     {% endif %}
 
