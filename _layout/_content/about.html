@@ -12,13 +12,15 @@
         <div class="profile-contacts">
             <a href="https://github.com/{{ about.profile.github }}" target="_blank" rel="noopener noreferrer"
                aria-label="GitHub @{{ about.profile.github }}">
-                <i class="fa-brands fa-github" aria-hidden="true"></i>@{{ about.profile.github }}
+                <i class="fa-brands fa-github" aria-hidden="true"></i>
+                <span>@{{ about.profile.github }}</span>
             </a>
             {% if about.profile.email %}
             <span aria-hidden="true">·</span>
             <div class="profile-email">
                 <a href="mailto:{{ about.profile.email | escape }}" title="{{ about.profile.email | escape }}">
-                    <i class="fa-regular fa-envelope" aria-hidden="true"></i>Email
+                    <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                    <span>Email</span>
                 </a>
                 <button type="button" id="copy-email" aria-label="Copy email address" title="Copy email address" hidden>
                     <i class="fa-regular fa-copy" aria-hidden="true"></i>

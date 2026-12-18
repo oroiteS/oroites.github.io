@@ -106,6 +106,7 @@ section h3 {
     color: var(--text-secondary);
     font-family: "Cousine", monospace;
     font-size: var(--small);
+    line-height: 1;
 }
 
 .profile-contacts a,
@@ -117,6 +118,10 @@ section h3 {
 
 .profile-contacts a {
     gap: 0.4rem;
+}
+
+.profile-contacts a > span {
+    text-box: trim-both cap alphabetic;
 }
 
 .profile-contacts i {
